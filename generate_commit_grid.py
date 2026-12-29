@@ -178,11 +178,15 @@ FONT_7H: dict[str, list[str]] = {
 }
 
 PREFERRED_PROJECTS = [
-    "indonesia-railway-analytics",
-    "NLP-AIR-BNB",
-    "cv-analyzer-job-matcher",
-    "analisis-bbm-indonesia",
+    "renewble_energy_cp",
+    "company-profile-website",
+    "ovenly",
+    "ISHA",
 ]
+
+LANG_LABELS = {
+    "Jupyter Notebook": "Jupyter",
+}
 
 
 def esc(text: object) -> str:
@@ -567,7 +571,8 @@ def build_waffle_languages(
     for i, (lang, _) in enumerate(buckets):
         color = PALETTE["waffle"][i % len(PALETTE["waffle"])]
         pct = counts[i]
-        label = lang if len(lang) <= 15 else lang[:14] + "…"
+        raw_label = LANG_LABELS.get(lang, lang)
+        label = raw_label if len(raw_label) <= 15 else raw_label[:14] + "…"
         ry = ly + i * 26
         delay = base_delay + 0.14 + i * 0.08
         elems.append(f'<g class="row" style="animation-delay:{delay:.3f}s">')
@@ -738,6 +743,15 @@ def build_contribution_grid(
     # Render streak highlights last so white borders sit cleanly on top
     elems.extend(streak_elems)
     return elems
+
+
+def fmt_days(n: int) -> str:
+    return f"{n} day" if n == 1 else f"{n} days"
+
+
+def fmt_homepage(url: str) -> str:
+    cleaned = re.sub(r"^https?://", "", (url or "").strip()).rstrip("/")
+    return cleaned if len(cleaned) <= 42 else cleaned[:41] + "…"
 
 
 def fmt_date(d: dt.date) -> str:
@@ -1231,8 +1245,8 @@ def render_svg(
     sb_x = div_x + 20
     sidebar = [
         ("Total contributions", f"{total_contribs:,}", date_span, PALETTE["text"], 2.40),
-        ("Current streak", f"{current_streak} days", fmt_short_range(current_range), PALETTE["text"], 2.52),
-        ("Longest streak", f"{longest_streak} days", fmt_short_range(longest_range), PALETTE["accent"], 2.64),
+        ("Current streak", fmt_days(current_streak), fmt_short_range(current_range), PALETTE["text"], 2.52),
+        ("Longest streak", fmt_days(longest_streak), fmt_short_range(longest_range), PALETTE["accent"], 2.64),
     ]
     for i, (lbl, val, sub, val_color, delay) in enumerate(sidebar):
         sy = c4_y + 52 + i * 52
@@ -1294,9 +1308,10 @@ def render_svg(
             f'<text x="{px + 38}" y="{py + 32}" fill="{PALETTE["text"]}" font-size="14" font-weight="700">'
             f'{esc(disp_repo)}</text>'
         )
+        sub_url = fmt_homepage(repo.get("homepage") or "") or f"github.com/{username.lower()}/{name}"
         svg.append(
-            f'<text x="{px + 38}" y="{py + 49}" fill="{PALETTE["dim"]}" font-size="10">'
-            f'github.com/{esc(username.lower())}/{esc(name)}</text>'
+            f'<text x="{px + 38}" y="{py + 49}" fill="{PALETTE["dim"]}" font-size="9.5">'
+            f'{esc(sub_url)}</text>'
         )
         # 3x3 commit badge top right
         pattern_variants = [
